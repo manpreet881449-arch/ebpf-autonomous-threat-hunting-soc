@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SOC detection alert",
+  "type": "object",
+  "required": [
+    "alert_id",
+    "timestamp",
+    "title",
+    "severity",
+    "status"
+  ],
+  "properties": {
+    "alert_id": {
+      "type": "string"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "title": {
+      "type": "string"
+    },
+    "severity": {
+      "type": "string",
+      "enum": [
+        "critical",
+        "high",
+        "medium",
+        "low",
+        "info"
+      ]
+    },
+    "status": {
+      "type": "string"
+    },
+    "host": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "process_tree": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "object"
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "mitre_attack": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "response": {
+      "type": [
+        "object",
+        "null"
+      ]
+    }
+  },
+  "additionalProperties": true
+}
