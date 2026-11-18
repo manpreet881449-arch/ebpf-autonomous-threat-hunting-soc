@@ -101,6 +101,7 @@ The schema does not define the inner structure of host, process_tree or mitre_at
 - Confirm the inner fields of host, process_tree and mitre_attack (6.2).
 - Confirm whether network will be sent as an extra top-level property.
 - Confirm whether the PID of the suspicious process is the first or last entry of process_tree.
+- Confirm that `host.host_id` is included in alerts (needed for the M4 status payload).
 
 ## 7. Response Status Output (M3 to M4)
 
@@ -108,6 +109,7 @@ After each playbook run, SOAR sends this JSON to M4 and writes it into the alert
 
 ```json
 {
+  "response_id": "RSP-SOC-001-0001",
   "alert_id": "SOC-001",
   "playbook": "network_containment",
   "action": "block_ip",
@@ -115,26 +117,47 @@ After each playbook run, SOAR sends this JSON to M4 and writes it into the alert
   "approved_by": "analyst-name",
   "execution_status": "success",
   "result_message": "IP blocked for 10 minutes",
-  "affected_host": "ubuntu-server-01",
-  "affected_process": {"pid": 4521, "name": "bash"},
+  "error_message": null,
+  "affected_host": {
+    "hostname": "ubuntu-server-01",
+    "host_id": "host-001"
+  },
+  "affected_process": {
+    "pid": 4521,
+    "ppid": 4500,
+    "name": "bash",
+    "executable": "/usr/bin/bash"
+  },
   "timestamps": {
     "received_at": "2026-11-18T09:00:05Z",
     "approved_at": "2026-11-18T09:00:40Z",
     "executed_at": "2026-11-18T09:00:42Z",
+    "completed_at": "2026-11-18T09:00:43Z",
     "rolled_back_at": null
   },
-  "rollback": {"available": true, "expires_at": "2026-11-18T09:10:42Z"},
+  "rollback": {
+    "status": "available",
+    "expires_at": "2026-11-18T09:10:42Z"
+  },
   "evidence_ref": "evidence/SOC-001/MANIFEST.sha256",
   "timeline_ref": "evidence/SOC-001/timeline.csv"
 }
 ```
 
+Field notes:
+
+- `response_id` uniquely identifies each SOAR response. One alert can have several responses (for example block, then rollback).
+- `affected_host` is an object, consistent with the telemetry structure.
+- `error_message` is null unless `execution_status` is `failed`.
+- `execution_status` describes the action itself. `rollback.status` describes the recovery state. The two are separate on purpose.
+
 Allowed values:
 
 - approval_state: `not_required`, `pending`, `approved`, `rejected`
-- execution_status: `dry_run`, `success`, `failed`, `skipped`, `rolled_back`
+- execution_status: `pending`, `dry_run`, `success`, `failed`, `skipped`
+- rollback.status: `not_applicable`, `available`, `pending`, `rolled_back`, `expired`, `failed`
 
-Status: proposed field names, to be confirmed with M4 (dashboard) and M2 (alert fields).
+Status: field names reviewed with M4. Pending confirmation from M2 that `host.host_id` is available in alerts.
 
 ## 8. Automatic vs Approval-Required Actions
 

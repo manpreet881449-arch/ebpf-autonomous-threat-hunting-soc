@@ -1,0 +1,2 @@
+lrwxrwxrwx 1 root root 0 Nov 18 08:20 /proc/10/cwd -> /opt/soar
+lrwxrwxrwx 1 root root 0 Nov 18 08:20 /proc/10/exe -> /usr/bin/bash

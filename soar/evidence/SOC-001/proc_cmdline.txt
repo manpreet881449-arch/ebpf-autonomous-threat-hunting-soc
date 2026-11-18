@@ -1,0 +1,1 @@
+/bin/bash /tmp/labtest/lab_payload.sh 
