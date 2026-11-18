@@ -1,4 +1,3 @@
-
 # M3 – SOAR Design and Approved Response Actions
 
 ## 1. Project Overview
@@ -90,6 +89,7 @@ The schema does not define the inner structure of host, process_tree or mitre_at
 | Playbook selection | Technique ID | mitre_attack.technique_id |
 
 ### 6.3 Validation rules at intake
+
 - Reject the alert if any required schema field is missing or severity is not one of the allowed values.
 - Evidence collection needs host.hostname. Without it the alert is logged and no response is attempted.
 - Process containment needs a non-empty process_tree with a pid.
@@ -97,11 +97,65 @@ The schema does not define the inner structure of host, process_tree or mitre_at
 - Rejected alerts are logged with status `rejected_invalid_alert`.
 
 ### 6.4 Open items for M2
+
 - Confirm the inner fields of host, process_tree and mitre_attack (6.2).
 - Confirm whether network will be sent as an extra top-level property.
 - Confirm whether the PID of the suspicious process is the first or last entry of process_tree.
 
-## 7. Integration with Other Modules
+## 7. Response Status Output (M3 to M4)
+
+After each playbook run, SOAR sends this JSON to M4 and writes it into the alert's `response` object:
+
+```json
+{
+  "alert_id": "SOC-001",
+  "playbook": "network_containment",
+  "action": "block_ip",
+  "approval_state": "approved",
+  "approved_by": "analyst-name",
+  "execution_status": "success",
+  "result_message": "IP blocked for 10 minutes",
+  "affected_host": "ubuntu-server-01",
+  "affected_process": {"pid": 4521, "name": "bash"},
+  "timestamps": {
+    "received_at": "2026-11-18T09:00:05Z",
+    "approved_at": "2026-11-18T09:00:40Z",
+    "executed_at": "2026-11-18T09:00:42Z",
+    "rolled_back_at": null
+  },
+  "rollback": {"available": true, "expires_at": "2026-11-18T09:10:42Z"},
+  "evidence_ref": "evidence/SOC-001/MANIFEST.sha256",
+  "timeline_ref": "evidence/SOC-001/timeline.csv"
+}
+```
+
+Allowed values:
+
+- approval_state: `not_required`, `pending`, `approved`, `rejected`
+- execution_status: `dry_run`, `success`, `failed`, `skipped`, `rolled_back`
+
+Status: proposed field names, to be confirmed with M4 (dashboard) and M2 (alert fields).
+
+## 8. Automatic vs Approval-Required Actions
+
+| Action | Mode | Rollback or expiry |
+|---|---|---|
+| Alert validation | Automatic | n/a |
+| Alert enrichment | Automatic | n/a |
+| Evidence collection (read-only) | Automatic | n/a |
+| Action logging and status to M4 | Automatic | n/a |
+| Network blocking | Human approval required | Block expires automatically after 10 minutes (maximum 60), manual unblock available at any time |
+| Process suspension | Human approval required | Resume the process (SIGCONT), manual rollback workflow available |
+| Process kill, file deletion, host shutdown | Not allowed | n/a |
+
+Rules:
+
+- Containment is restricted to designated lab targets only: allowlisted hosts and approved test processes and traffic.
+- Management, SOC and gateway addresses are never blocked, and system processes (such as PID 1) are protected.
+- Evidence is collected before any containment action.
+- Every action is logged with the approver name and timestamp, and a rollback is logged the same way.
+
+## 9. Integration with Other Modules
 
 The SOAR module will integrate with the following project components:
 
@@ -117,13 +171,13 @@ Uses Linux telemetry and process/network information to support investigation an
 
 Provides response status, action results, timestamps and forensic timeline information for dashboard integration.
 
-## 8. Expected Outcome
+## 10. Expected Outcome
 
 The expected outcome is an n8n-based SOAR workflow that can receive and validate security alerts, collect forensic evidence and support controlled automated response actions.
 
 The module will include approval mechanisms, action logging and rollback procedures to ensure safe incident response in the isolated testing environment.
 
-## 9. M3 Responsibilities
+## 11. M3 Responsibilities
 
 The M3 engineer is responsible for:
 
@@ -135,3 +189,13 @@ The M3 engineer is responsible for:
 - Approval gates and rollback procedures.
 - Forensic timeline generation.
 - Response testing and documentation.
+
+## 12. Forensic Evidence Collection
+
+Evidence is collected automatically before any containment action:
+
+- Alert ID, severity, hostname and event timestamps
+- Process list and process tree, PID and parent PID, executable hash (SHA-256)
+- Network connections and open files of the suspicious process
+- Recent system logs and related eBPF (Tetragon) events
+- SHA-256 manifest of the evidence archive, and the response action with its execution status
