@@ -56,18 +56,50 @@ The following safeguards will be followed:
 - Include rollback procedures to restore the test environment.
 - Prevent unauthorized or repeated execution of response actions.
 
-## 6. Forensic Evidence Collection
+## 6. Alert Input Contract (M2 to M3)
 
-The SOAR module will collect relevant investigation evidence, including:
+Alerts follow `schemas/alert_schema.json` and are sent as JSON by POST to the n8n webhook (`/alert`).
 
-- Alert ID and severity.
-- Hostname and event timestamps.
-- Process ID and parent process ID.
-- Process execution information.
-- Relevant network connection details.
-- Response action and execution status.
+### 6.1 Fields defined by the schema
 
-The collected information will support forensic investigation and timeline generation.
+| Field | Schema type | Required by schema | How SOAR uses it |
+|---|---|---|---|
+| alert_id | string | Yes | Tracking, evidence folder name, logs |
+| timestamp | string (date-time) | Yes | Timeline ordering |
+| title | string | Yes | Dashboard display |
+| severity | enum: critical, high, medium, low, info | Yes | Risk score and playbook decision |
+| status | string | Yes | Alert state (new at intake) |
+| host | object or null | No | Lab allowlist check and response target |
+| process_tree | array of objects or null | No | PID for evidence collection and process suspension |
+| evidence | array of strings | No | Context attached to the case |
+| mitre_attack | object or null | No | Playbook selection and reporting |
+| response | object or null | No | null at intake, filled in by SOAR after action |
+
+The schema allows additional properties, so M2 may add extra fields such as `network` and `rule`.
+
+### 6.2 Fields SOAR needs for response playbooks
+
+The schema does not define the inner structure of host, process_tree or mitre_attack. SOAR proposes the following, to be confirmed by M2:
+
+| Playbook | SOAR needs | Proposed field names |
+|---|---|---|
+| All alerts | Required fields from 6.1 | alert_id, timestamp, title, severity, status |
+| Evidence collection | Host name | host.hostname |
+| Process containment | At least one process entry | process_tree[].pid, process_tree[].ppid, process_tree[].name, process_tree[].cmdline |
+| Network containment | Source or destination IP | network.src_ip, network.dst_ip, network.dst_port (extra property) |
+| Playbook selection | Technique ID | mitre_attack.technique_id |
+
+### 6.3 Validation rules at intake
+- Reject the alert if any required schema field is missing or severity is not one of the allowed values.
+- Evidence collection needs host.hostname. Without it the alert is logged and no response is attempted.
+- Process containment needs a non-empty process_tree with a pid.
+- Network containment needs a destination or source IP.
+- Rejected alerts are logged with status `rejected_invalid_alert`.
+
+### 6.4 Open items for M2
+- Confirm the inner fields of host, process_tree and mitre_attack (6.2).
+- Confirm whether network will be sent as an extra top-level property.
+- Confirm whether the PID of the suspicious process is the first or last entry of process_tree.
 
 ## 7. Integration with Other Modules
 
