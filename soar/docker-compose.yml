@@ -1,0 +1,17 @@
+services:
+  n8n:
+    # Pinned version: "latest" can change behaviour without warning
+    image: docker.n8n.io/n8nio/n8n:2.48.4
+    ports:
+      # Only reachable from this PC, not from the network
+      - "127.0.0.1:5678:5678"
+    environment:
+      # Local lab over http://localhost (no HTTPS), so the secure cookie must be off
+      - N8N_SECURE_COOKIE=false
+      - N8N_DIAGNOSTICS_ENABLED=false
+      - N8N_VERSION_NOTIFICATIONS_ENABLED=false
+    volumes:
+      - n8n_data:/home/node/.n8n
+
+volumes:
+  n8n_data:
