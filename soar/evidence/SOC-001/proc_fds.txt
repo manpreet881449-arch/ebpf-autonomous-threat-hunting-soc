@@ -1,5 +1,0 @@
-total 0
-lr-x------ 1 root root 64 Nov 18 08:20 0 -> /dev/null
-l-wx------ 1 root root 64 Nov 18 08:20 1 -> pipe:[41277]
-l-wx------ 1 root root 64 Nov 18 08:20 2 -> pipe:[41278]
-lr-x------ 1 root root 64 Nov 18 08:20 255 -> /tmp/labtest/lab_payload.sh

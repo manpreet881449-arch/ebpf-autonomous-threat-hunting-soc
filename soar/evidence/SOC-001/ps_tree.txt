@@ -1,7 +1,0 @@
-    PID    PPID USER                      STARTED CMD
-      1       0 root     Wed Nov 18 08:19:20 2026 python3 /opt/soar/response_agent.py
-     10       1 root     Wed Nov 18 08:19:21 2026 /bin/bash /tmp/labtest/lab_payload.sh
-     11      10 root     Wed Nov 18 08:19:21 2026  \_ sleep 3000
-     12      10 root     Wed Nov 18 08:19:21 2026  \_ sleep 3000
-     21       1 root     Wed Nov 18 08:20:43 2026 /bin/bash /opt/soar/collect_evidence.sh SOC-001 10
-     24      21 root     Wed Nov 18 08:20:43 2026  \_ ps -eo pid,ppid,user,lstart,cmd --forest
