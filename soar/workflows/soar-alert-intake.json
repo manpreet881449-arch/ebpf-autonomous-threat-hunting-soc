@@ -1,0 +1,248 @@
+{
+  "name": "SOAR-Alert-Intake",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "alert",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        96
+      ],
+      "id": "c2c89f1a-9cb6-4659-b028-1b24f419d911",
+      "name": "Webhook",
+      "webhookId": "ab3a274a-38e1-4251-9ed4-a29429bf4152"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "f180cb55-e88e-4eee-87f6-324396766c7b",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        672,
+        96
+      ],
+      "id": "b624ce3b-7a4e-4b8b-9862-bd40d8d2afc0",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "860683ac-665f-4089-b683-d0395d6f8a57",
+              "name": "alert_id",
+              "value": "={{ $json.body.alert_id }}",
+              "type": "string"
+            },
+            {
+              "id": "50174b6d-f510-4f19-ada2-d9a8bb4055e7",
+              "name": "host",
+              "value": "={{ $json.body.host?.hostname ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "16224f6f-eb96-4b93-9804-98b3ff746d19",
+              "name": "severity",
+              "value": "={{ $json.body.severity }}",
+              "type": "string"
+            },
+            {
+              "id": "29159298-a493-4450-ac2f-e451da2e73c8",
+              "name": "risk_score",
+              "value": "={{ ({critical:95, high:80, medium:50, low:25, info:10})[$json.body.severity] }}",
+              "type": "number"
+            },
+            {
+              "id": "527d36a8-07c4-4390-9ca1-6a3e7d40a54c",
+              "name": "status",
+              "value": "validated",
+              "type": "string"
+            },
+            {
+              "id": "12b946d9-1dbd-4cba-9b8d-15b66da220ea",
+              "name": "technique",
+              "value": "={{ $json.body.mitre_attack?.technique_id ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "6f365526-cd96-4188-a91b-128bbbe2bc86",
+              "name": "pid",
+              "value": "={{ $json.body.process_tree && $json.body.process_tree.length ? $json.body.process_tree[$json.body.process_tree.length - 1].pid : ($json.body.process ? $json.body.process.pid : '') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        896,
+        0
+      ],
+      "id": "e89f49e3-66f8-44d9-bc28-9d13c2ec0cbc",
+      "name": "Validated Alert"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "28b035c8-2119-40cb-85d4-c02cb3458d4c",
+              "name": "status",
+              "value": "rejected_invalid_alert",
+              "type": "string"
+            },
+            {
+              "id": "34eeedf9-1ff3-46e6-ab21-24b18c89ceca",
+              "name": "errors",
+              "value": "={{ $json.errors.join('; ') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        896,
+        192
+      ],
+      "id": "8448d945-08ff-43ba-9e07-bd2fc53008e5",
+      "name": "Rejected Alert"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://victim:8088/evidence",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"alert_id\": \"{{ $json.alert_id }}\",\n  \"pid\": \"{{ $json.pid }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1120,
+        0
+      ],
+      "id": "51a030c8-44bc-47e8-875f-ef754618089f",
+      "name": "Collect Evidence",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "AUiRMBI0VdMFRqYw",
+          "name": "SOAR Agent Token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const a = $input.first().json.body || {};\nconst errors = [];\nconst severities = ['critical', 'high', 'medium', 'low', 'info'];\n\nfor (const f of ['alert_id', 'timestamp', 'title', 'severity', 'status']) {\n  if (typeof a[f] !== 'string' || a[f].trim() === '') errors.push('missing or invalid ' + f);\n}\nif (a.severity && !severities.includes(a.severity)) errors.push('severity not allowed');\nif (a.timestamp && (!/^\\\\d{4}-\\\\d{2}-\\\\d{2}T\\\\d{2}:\\\\d{2}:\\\\d{2}(?:\\\\.\\\\d+)?(?:Z|[+-]\\\\d{2}:\\\\d{2})$/.test(a.timestamp) || isNaN(Date.parse(a.timestamp)))) errors.push('timestamp is not a valid date-time');\nif (a.alert_id && !/^[A-Za-z0-9_-]{1,64}$/.test(a.alert_id)) errors.push('alert_id format invalid');\n\nfor (const f of ['host', 'mitre_attack', 'response']) {\n  if (a[f] !== undefined && a[f] !== null && (typeof a[f] !== 'object' || Array.isArray(a[f]))) errors.push(f + ' must be an object or null');\n}\nif (a.process_tree !== undefined && a.process_tree !== null) {\n  if (!Array.isArray(a.process_tree)) errors.push('process_tree must be an array or null');\n  else if (a.process_tree.some(p => p === null || typeof p !== 'object' || Array.isArray(p))) errors.push('process_tree items must be objects');\n}\nif (a.evidence !== undefined && (!Array.isArray(a.evidence) || a.evidence.some(e => typeof e !== 'string'))) errors.push('evidence must be an array of strings');\n\nreturn [{ json: { body: a, valid: errors.length === 0, errors } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        96
+      ],
+      "id": "db0ce5cd-db90-40ff-a9d8-750da4679b1d",
+      "name": "Validate alert"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Validate alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Validated Alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Rejected Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validated Alert": {
+      "main": [
+        [
+          {
+            "node": "Collect Evidence",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate alert": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "6682533e-1e1d-4405-8c6e-0253b8c5c84a",
+  "meta": {
+    "instanceId": "a41b7f7c5c469cc560d0fdbc3b2a70706d4c7f921a0ce3b1c2504effdd6e8d62"
+  },
+  "nodeGroups": [],
+  "id": "n02zRjSMEqK5sFth",
+  "tags": []
+}
