@@ -1,0 +1,84 @@
+name: SOC CI
+
+on:
+  push:
+    branches:
+      - main
+      - "feat/**"
+      - "feature/**"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate schemas and Python
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install validation dependencies
+        run: python -m pip install --upgrade pip jsonschema pytest
+
+      - name: Validate JSON syntax and schemas
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from jsonschema import Draft202012Validator, FormatChecker
+
+          schema_files = sorted(Path("schemas").glob("*.json"))
+          if not schema_files:
+              raise SystemExit("No JSON schema files found in schemas/")
+
+          for path in schema_files:
+              with path.open(encoding="utf-8") as file:
+                  schema = json.load(file)
+              Draft202012Validator.check_schema(schema)
+              print(f"Valid JSON Schema: {path}")
+
+          validator = Draft202012Validator(
+              json.loads(Path("schemas/event_schema.json").read_text(encoding="utf-8")),
+              format_checker=FormatChecker(),
+          )
+          sample_files = sorted(Path(".").rglob("*event*sample*.json"))
+          for path in sample_files:
+              payload = json.loads(path.read_text(encoding="utf-8"))
+              errors = sorted(validator.iter_errors(payload), key=lambda e: list(e.absolute_path))
+              if errors:
+                  raise SystemExit(f"{path}: " + "; ".join(error.message for error in errors))
+          PY
+
+      - name: Check Python syntax
+        run: |
+          python - <<'PY'
+          import ast
+          from pathlib import Path
+
+          python_files = sorted(
+              path for path in Path(".").rglob("*.py")
+              if ".git" not in path.parts and ".venv" not in path.parts
+          )
+          for path in python_files:
+              ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+              print(f"Valid Python syntax: {path}")
+          PY
+
+      - name: Run unit tests when present
+        run: |
+          if find . -type f -name 'test_*.py' -not -path './.git/*' | grep -q .; then
+            python -m pytest -q
+          else
+            echo "No test_*.py files found; unit-test step skipped."
+          fi
