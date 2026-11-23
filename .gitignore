@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+normalized-events.jsonl
+events.json
+*.log
+.env
