@@ -1,1 +1,2 @@
-# Pin runtime dependencies after the team confirms the ingestion and dashboard stack.
+jsonschema[format]>=4.23,<5
+pytest>=8.0,<10
