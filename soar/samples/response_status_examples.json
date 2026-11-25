@@ -1,0 +1,117 @@
+[
+  {
+    "response_id": "RSP-SOC-001-0001",
+    "alert_id": "SOC-001",
+    "playbook": "network_containment",
+    "action": "block_ip",
+    "approval_state": "pending",
+    "approved_by": null,
+    "execution_status": "pending",
+    "result_message": "Waiting for analyst approval",
+    "error_message": null,
+    "affected_host": {"hostname": "ubuntu-server-01", "host_id": "host-001"},
+    "affected_process": {"pid": 4521, "ppid": 4500, "name": "bash", "executable": "/usr/bin/bash"},
+    "timestamps": {
+      "received_at": "2026-11-23T09:00:05Z",
+      "approved_at": null,
+      "executed_at": null,
+      "completed_at": null,
+      "rolled_back_at": null
+    },
+    "rollback": {"status": "not_applicable", "expires_at": null},
+    "evidence_ref": "evidence/SOC-001/MANIFEST.sha256",
+    "timeline_ref": "evidence/SOC-001/timeline.csv"
+  },
+  {
+    "response_id": "RSP-SOC-001-0002",
+    "alert_id": "SOC-001",
+    "playbook": "network_containment",
+    "action": "block_ip",
+    "approval_state": "approved",
+    "approved_by": "analyst-name",
+    "execution_status": "success",
+    "result_message": "IP 203.0.113.50 blocked for 10 minutes",
+    "error_message": null,
+    "affected_host": {"hostname": "ubuntu-server-01", "host_id": "host-001"},
+    "affected_process": {"pid": 4521, "ppid": 4500, "name": "bash", "executable": "/usr/bin/bash"},
+    "timestamps": {
+      "received_at": "2026-11-23T09:00:05Z",
+      "approved_at": "2026-11-23T09:00:40Z",
+      "executed_at": "2026-11-23T09:00:42Z",
+      "completed_at": "2026-11-23T09:00:43Z",
+      "rolled_back_at": null
+    },
+    "rollback": {"status": "available", "expires_at": "2026-11-23T09:10:42Z"},
+    "evidence_ref": "evidence/SOC-001/MANIFEST.sha256",
+    "timeline_ref": "evidence/SOC-001/timeline.csv"
+  },
+  {
+    "response_id": "RSP-SOC-002-0001",
+    "alert_id": "SOC-002",
+    "playbook": "process_containment",
+    "action": "suspend_process_tree",
+    "approval_state": "rejected",
+    "approved_by": "analyst-name",
+    "execution_status": "skipped",
+    "result_message": "Analyst rejected the action",
+    "error_message": null,
+    "affected_host": {"hostname": "ubuntu-server-01", "host_id": "host-001"},
+    "affected_process": {"pid": 5120, "ppid": 5100, "name": "python3", "executable": "/usr/bin/python3"},
+    "timestamps": {
+      "received_at": "2026-11-23T10:00:05Z",
+      "approved_at": "2026-11-23T10:01:10Z",
+      "executed_at": null,
+      "completed_at": "2026-11-23T10:01:10Z",
+      "rolled_back_at": null
+    },
+    "rollback": {"status": "not_applicable", "expires_at": null},
+    "evidence_ref": "evidence/SOC-002/MANIFEST.sha256",
+    "timeline_ref": "evidence/SOC-002/timeline.csv"
+  },
+  {
+    "response_id": "RSP-SOC-003-0001",
+    "alert_id": "SOC-003",
+    "playbook": "process_containment",
+    "action": "suspend_process_tree",
+    "approval_state": "approved",
+    "approved_by": "analyst-name",
+    "execution_status": "failed",
+    "result_message": "Process tree could not be suspended",
+    "error_message": "Process 6001 is not a designated lab test process",
+    "affected_host": {"hostname": "ubuntu-server-01", "host_id": "host-001"},
+    "affected_process": {"pid": 6001, "ppid": 1, "name": "sshd", "executable": "/usr/sbin/sshd"},
+    "timestamps": {
+      "received_at": "2026-11-23T11:00:05Z",
+      "approved_at": "2026-11-23T11:00:30Z",
+      "executed_at": "2026-11-23T11:00:31Z",
+      "completed_at": "2026-11-23T11:00:31Z",
+      "rolled_back_at": null
+    },
+    "rollback": {"status": "not_applicable", "expires_at": null},
+    "evidence_ref": "evidence/SOC-003/MANIFEST.sha256",
+    "timeline_ref": "evidence/SOC-003/timeline.csv"
+  },
+  {
+    "response_id": "RSP-SOC-004-0001",
+    "alert_id": "SOC-004",
+    "playbook": "process_containment",
+    "action": "suspend_process_tree",
+    "approval_state": "approved",
+    "approved_by": "analyst-name",
+    "execution_status": "success",
+    "result_message": "Process tree suspended, then resumed by rollback",
+    "error_message": null,
+    "affected_host": {"hostname": "ubuntu-server-01", "host_id": "host-001"},
+    "affected_process": {"pid": 7001, "ppid": 7000, "name": "bash", "executable": "/usr/bin/bash"},
+    "timestamps": {
+      "received_at": "2026-11-23T12:00:05Z",
+      "approved_at": "2026-11-23T12:00:25Z",
+      "executed_at": "2026-11-23T12:00:26Z",
+      "completed_at": "2026-11-23T12:00:27Z",
+      "rolled_back_at": "2026-11-23T12:05:00Z"
+    },
+    "rollback": {"status": "rolled_back", "expires_at": null},
+    "evidence_ref": "evidence/SOC-004/MANIFEST.sha256",
+    "timeline_ref": "evidence/SOC-004/timeline.csv"
+  }
+]
