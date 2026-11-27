@@ -15,8 +15,11 @@ services:
 
   victim:
     build: ./victim
-    # No extra Linux capabilities: evidence collection is read-only.
-    # NET_ADMIN is added in Week 3, only when the block/unblock playbook needs the firewall.
+    # NET_ADMIN is needed only for the block/unblock playbook (nftables).
+    # It applies to this container's own network namespace, not the host.
+    # The container is not privileged and does not use host networking.
+    cap_add:
+      - NET_ADMIN
     environment:
       - AGENT_TOKEN=${AGENT_TOKEN}
       - DRY_RUN=${DRY_RUN}

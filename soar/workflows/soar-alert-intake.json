@@ -10,10 +10,10 @@
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.2,
       "position": [
-        0,
-        96
+        -560,
+        0
       ],
-      "id": "c2c89f1a-9cb6-4659-b028-1b24f419d911",
+      "id": "2e697caf-da6c-4bd8-b3e2-6ec6bfe45b45",
       "name": "Webhook",
       "webhookId": "ab3a274a-38e1-4251-9ed4-a29429bf4152"
     },
@@ -45,10 +45,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.4,
       "position": [
-        672,
-        96
+        112,
+        0
       ],
-      "id": "b624ce3b-7a4e-4b8b-9862-bd40d8d2afc0",
+      "id": "acb84ed5-bf85-4997-9887-5af0825d51ac",
       "name": "If"
     },
     {
@@ -104,10 +104,10 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.5,
       "position": [
-        896,
-        0
+        336,
+        -96
       ],
-      "id": "e89f49e3-66f8-44d9-bc28-9d13c2ec0cbc",
+      "id": "e2d8b788-6453-4dc4-863f-16f3462b97d3",
       "name": "Validated Alert"
     },
     {
@@ -133,10 +133,10 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.5,
       "position": [
-        896,
-        192
+        336,
+        96
       ],
-      "id": "8448d945-08ff-43ba-9e07-bd2fc53008e5",
+      "id": "f587548e-e5b4-4abe-9dac-a2c9b6d2600e",
       "name": "Rejected Alert"
     },
     {
@@ -148,35 +148,334 @@
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={\n  \"alert_id\": \"{{ $json.alert_id }}\",\n  \"pid\": \"{{ $json.pid }}\"\n}",
-        "options": {}
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        1120,
-        0
+        560,
+        -96
       ],
-      "id": "51a030c8-44bc-47e8-875f-ef754618089f",
+      "id": "b9b20381-1374-4e23-b51e-3526ca43e104",
       "name": "Collect Evidence",
       "credentials": {
         "httpHeaderAuth": {
-          "id": "AUiRMBI0VdMFRqYw",
+          "id": "N6gQZ8yrdj2UV09n",
           "name": "SOAR Agent Token"
         }
       }
     },
     {
       "parameters": {
-        "jsCode": "const a = $input.first().json.body || {};\nconst errors = [];\nconst severities = ['critical', 'high', 'medium', 'low', 'info'];\n\nfor (const f of ['alert_id', 'timestamp', 'title', 'severity', 'status']) {\n  if (typeof a[f] !== 'string' || a[f].trim() === '') errors.push('missing or invalid ' + f);\n}\nif (a.severity && !severities.includes(a.severity)) errors.push('severity not allowed');\nif (a.timestamp && (!/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$/.test(a.timestamp) || isNaN(Date.parse(a.timestamp)))) errors.push('timestamp is not a valid date-time');\nif (a.alert_id && !/^[A-Za-z0-9_-]{1,64}$/.test(a.alert_id)) errors.push('alert_id format invalid');\n\nfor (const f of ['host', 'mitre_attack', 'response']) {\n  if (a[f] !== undefined && a[f] !== null && (typeof a[f] !== 'object' || Array.isArray(a[f]))) errors.push(f + ' must be an object or null');\n}\nif (a.process_tree !== undefined && a.process_tree !== null) {\n  if (!Array.isArray(a.process_tree)) errors.push('process_tree must be an array or null');\n  else if (a.process_tree.some(p => p === null || typeof p !== 'object' || Array.isArray(p))) errors.push('process_tree items must be objects');\n}\nif (a.evidence !== undefined && (!Array.isArray(a.evidence) || a.evidence.some(e => typeof e !== 'string'))) errors.push('evidence must be an array of strings');\n\nreturn [{ json: { body: a, valid: errors.length === 0, errors } }];"
+        "jsCode": "const a = $input.first().json.body || {};\nconst errors = [];\nconst severities = ['critical', 'high', 'medium', 'low', 'info'];\n\nfor (const f of ['alert_id', 'timestamp', 'title', 'severity', 'status']) {\n  if (typeof a[f] !== 'string' || a[f].trim() === '') errors.push('missing or invalid ' + f);\n}\nif (a.severity && !severities.includes(a.severity)) errors.push('severity not allowed');\nif (a.timestamp && (!/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$/.test(a.timestamp) || isNaN(Date.parse(a.timestamp)))) errors.push('timestamp is not a valid date-time');\nif (a.alert_id && !/^[A-Za-z0-9_-]{1,64}$/.test(a.alert_id)) errors.push('alert_id format invalid');\n\nfor (const f of ['host', 'mitre_attack', 'response']) {\n  if (a[f] !== undefined && a[f] !== null && (typeof a[f] !== 'object' || Array.isArray(a[f]))) errors.push(f + ' must be an object or null');\n}\nif (a.process_tree !== undefined && a.process_tree !== null) {\n  if (!Array.isArray(a.process_tree)) errors.push('process_tree must be an array or null');\n  else if (a.process_tree.some(p => p === null || typeof p !== 'object' || Array.isArray(p))) errors.push('process_tree items must be objects');\n}\nif (a.evidence !== undefined && (!Array.isArray(a.evidence) || a.evidence.some(e => typeof e !== 'string'))) errors.push('evidence must be an array of strings');\n\n// SOAR intake time: captured once here and reused by every status node\nconst receivedAt = new Date().toISOString().slice(0, 19) + 'Z';\n\nreturn [{ json: { body: a, valid: errors.length === 0, errors, received_at: receivedAt } }];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        224,
-        96
+        -336,
+        0
       ],
-      "id": "db0ce5cd-db90-40ff-a9d8-750da4679b1d",
+      "id": "6ad014cc-091d-4310-8ef2-6e5883d0c699",
       "name": "Validate alert"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "b72bb3a4-b9ff-4bfb-a1b3-999aa8c6681b",
+              "leftValue": "={{ $json.status === 'collected' || $json.code === 'evidence_exists' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        784,
+        -96
+      ],
+      "id": "0baec2bd-b359-45f7-9fe2-412a96a4c10a",
+      "name": "Evidence OK?"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "73137887-6989-48f8-99a4-e0dc46897443",
+              "leftValue": "={{ $('Validate alert').item.json.body.network?.destination_ip ?? '' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1008,
+        -192
+      ],
+      "id": "5f1cb0f0-622d-431e-9e26-081b3ecd1f11",
+      "name": "Has Network Target?"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6f67b9d6-daa7-405c-9732-bab2d6c821fb",
+              "name": "alert_id",
+              "value": "={{ $('Validate alert').item.json.body.alert_id }}",
+              "type": "string"
+            },
+            {
+              "id": "84a4b833-fb2a-4eb4-a344-676c69d4ad3c",
+              "name": "target_ip",
+              "value": "={{ $('Validate alert').item.json.body.network.destination_ip }}",
+              "type": "string"
+            },
+            {
+              "id": "60662135-0616-4d23-8b99-4593bfcfdaaf",
+              "name": "received_at",
+              "value": "={{ $('Validate alert').item.json.received_at }}",
+              "type": "string"
+            },
+            {
+              "id": "d309fe5e-f6bd-4387-8926-9b7b8e73b932",
+              "name": "approval_state",
+              "value": "pending",
+              "type": "string"
+            },
+            {
+              "id": "8cc72376-ccda-4741-b61a-a6b54452ad2c",
+              "name": "approval_url",
+              "value": "={{ $execution.resumeUrl }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1232,
+        -208
+      ],
+      "id": "f6b65d6c-83e4-4a5e-bab4-5e6d6afc0706",
+      "name": "Request Approval"
+    },
+    {
+      "parameters": {
+        "resume": "webhook",
+        "httpMethod": "POST",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1456,
+        -208
+      ],
+      "id": "148dc1bf-eb26-490e-8380-179342cb9ef1",
+      "name": "Wait for Approval",
+      "webhookId": "a79b4864-65cf-4e6e-a0a4-ab540a62a9f6"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e9bb53b9-1fbb-46e2-bb38-666184cbca6e",
+              "name": "decision",
+              "value": "={{ $json.body.decision }}",
+              "type": "string"
+            },
+            {
+              "id": "0b6d5ec2-d131-4131-b3c4-ab70ba627797",
+              "name": "approved_by",
+              "value": "={{ $json.body.approved_by }}",
+              "type": "string"
+            },
+            {
+              "id": "d4a979d5-3410-4b8d-8be1-2447e7c63ab3",
+              "name": "approved_at",
+              "value": "={{ new Date().toISOString().slice(0, 19) + 'Z' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1680,
+        -192
+      ],
+      "id": "39e8e074-7941-467e-8826-1d1ccdabb5dd",
+      "name": "Record Decision"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "5c7245ed-e328-43b3-9825-0680373e133e",
+              "leftValue": "={{ $json.decision }}",
+              "rightValue": "approve",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1840,
+        -176
+      ],
+      "id": "87c0fb7f-9ce2-465f-8c41-1a1fea5f862e",
+      "name": "Approved?"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://victim:8088/block_ip",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"alert_id\": \"{{ $('Validate alert').item.json.body.alert_id }}\",\n  \"ip\": \"{{ $('Validate alert').item.json.body.network.destination_ip }}\",\n  \"ttl_min\": 10,\n  \"approved_by\": \"{{ $json.approved_by }}\"\n}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2064,
+        -240
+      ],
+      "id": "e8b4f2f7-34f0-479e-a991-e8310defdb5a",
+      "name": "Block IP",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "N6gQZ8yrdj2UV09n",
+          "name": "SOAR Agent Token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Build the response-status payload described in soar/docs/design.md section 7\nconst iso = (date = new Date()) => date.toISOString().slice(0, 19) + 'Z';\nconst isText = (value) => typeof value === 'string' && value.trim() !== '';\n// Emit a host/process object only when every field is present with the schema type; otherwise null\nconst completeHost = (h) => (h && isText(h.hostname) && isText(h.host_id))\n  ? { hostname: h.hostname, host_id: h.host_id } : null;\nconst completeProcess = (p) => (p && Number.isInteger(p.pid) && Number.isInteger(p.ppid) && isText(p.name) && isText(p.executable))\n  ? { pid: p.pid, ppid: p.ppid, name: p.name, executable: p.executable } : null;\n\nconst intake = $('Validate alert').first().json;   // received_at is captured once, at intake\nconst alert = intake.body;\nconst decision = $('Record Decision').first().json;\nconst result = $input.first().json;\n\nconst approved = decision.decision === 'approve';\nconst executed = approved && typeof result.execution_status === 'string';\n\nconst tree = Array.isArray(alert.process_tree) ? alert.process_tree : [];\nconst proc = tree.length ? tree[tree.length - 1] : alert.process;\nconst stamps = result.timestamps || {};\n\nlet executionStatus = 'skipped';\nlet resultMessage = 'Analyst rejected the action';\nlet errorMessage = null;\nif (executed) {\n  executionStatus = result.execution_status;\n  resultMessage = result.result_message;\n} else if (approved) {\n  executionStatus = 'failed';\n  resultMessage = 'The block request failed';\n  errorMessage = result.message || 'The response agent returned an error';\n}\n\nreturn [{\n  json: {\n    response_id: 'RSP-' + alert.alert_id + '-' + $execution.id,\n    alert_id: alert.alert_id,\n    playbook: 'network_containment',\n    action: 'block_ip',\n    approval_state: approved ? 'approved' : 'rejected',\n    approved_by: decision.approved_by || null,\n    execution_status: executionStatus,\n    result_message: resultMessage,\n    error_message: errorMessage,\n    affected_host: completeHost(alert.host),\n    affected_process: completeProcess(proc),\n    timestamps: {\n      received_at: intake.received_at,\n      approved_at: decision.approved_at,\n      executed_at: executed ? (stamps.executed_at || null) : null,\n      completed_at: executed ? (stamps.completed_at || null) : iso(),\n      rolled_back_at: null,\n    },\n    rollback: executed ? result.rollback : { status: 'not_applicable', expires_at: null },\n    evidence_ref: 'evidence/' + alert.alert_id + '/MANIFEST.sha256',\n    timeline_ref: 'evidence/' + alert.alert_id + '/timeline.csv',\n  },\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2288,
+        -240
+      ],
+      "id": "310ec919-eb23-4bb8-9190-36f0817f8f61",
+      "name": "Build Status"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Records a status when the playbook stops early (evidence failed, or the alert has no network target)\nconst iso = (date = new Date()) => date.toISOString().slice(0, 19) + 'Z';\nconst isText = (value) => typeof value === 'string' && value.trim() !== '';\n// Emit a host/process object only when every field is present with the schema type; otherwise null\nconst completeHost = (h) => (h && isText(h.hostname) && isText(h.host_id))\n  ? { hostname: h.hostname, host_id: h.host_id } : null;\nconst completeProcess = (p) => (p && Number.isInteger(p.pid) && Number.isInteger(p.ppid) && isText(p.name) && isText(p.executable))\n  ? { pid: p.pid, ppid: p.ppid, name: p.name, executable: p.executable } : null;\n\nconst intake = $('Validate alert').first().json;   // received_at is captured once, at intake\nconst alert = intake.body;\nconst result = $input.first().json;\n\nconst evidenceFine = result.status === 'collected' || result.code === 'evidence_exists';\nconst tree = Array.isArray(alert.process_tree) ? alert.process_tree : [];\nconst proc = tree.length ? tree[tree.length - 1] : alert.process;\n\nreturn [{\n  json: {\n    response_id: 'RSP-' + alert.alert_id + '-' + $execution.id,\n    alert_id: alert.alert_id,\n    playbook: evidenceFine ? 'network_containment' : 'evidence_collection',\n    action: evidenceFine ? 'block_ip' : 'collect_evidence',\n    approval_state: 'not_required',\n    approved_by: null,\n    execution_status: evidenceFine ? 'skipped' : 'failed',\n    result_message: evidenceFine\n      ? 'No network target in the alert, so no containment was attempted'\n      : 'Evidence collection failed, so the playbook stopped',\n    error_message: evidenceFine ? null : (result.message || 'The response agent returned an error'),\n    affected_host: completeHost(alert.host),\n    affected_process: completeProcess(proc),\n    timestamps: {\n      received_at: intake.received_at,\n      approved_at: null,\n      executed_at: null,\n      completed_at: iso(),\n      rolled_back_at: null,\n    },\n    rollback: { status: 'not_applicable', expires_at: null },\n    evidence_ref: evidenceFine ? 'evidence/' + alert.alert_id + '/MANIFEST.sha256' : null,\n    timeline_ref: evidenceFine ? 'evidence/' + alert.alert_id + '/timeline.csv' : null,\n  },\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1008,
+        0
+      ],
+      "id": "e1708b1e-1980-4d68-8bd7-e4007746bff4",
+      "name": "Build Skipped Status"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://CHANGE_ME_M4_HOST:8081/api/v1/soar/response-status",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2512,
+        -240
+      ],
+      "id": "b0dfda0e-df15-433f-aeef-ddeddf029d65",
+      "name": "Send Status to M4",
+      "retryOnFail": true,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "AUiRMBI0VdMFRqYw",
+          "name": "M4 Response Status Token"
+        }
+      },
+      "disabled": true
     }
   ],
   "pinData": {},
@@ -231,6 +530,137 @@
           }
         ]
       ]
+    },
+    "Collect Evidence": {
+      "main": [
+        [
+          {
+            "node": "Evidence OK?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evidence OK?": {
+      "main": [
+        [
+          {
+            "node": "Has Network Target?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build Skipped Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Network Target?": {
+      "main": [
+        [
+          {
+            "node": "Request Approval",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build Skipped Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Request Approval": {
+      "main": [
+        [
+          {
+            "node": "Wait for Approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait for Approval": {
+      "main": [
+        [
+          {
+            "node": "Record Decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record Decision": {
+      "main": [
+        [
+          {
+            "node": "Approved?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approved?": {
+      "main": [
+        [
+          {
+            "node": "Block IP",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Block IP": {
+      "main": [
+        [
+          {
+            "node": "Build Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Status": {
+      "main": [
+        [
+          {
+            "node": "Send Status to M4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Skipped Status": {
+      "main": [
+        [
+          {
+            "node": "Send Status to M4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
@@ -238,11 +668,11 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "6682533e-1e1d-4405-8c6e-0253b8c5c84a",
+  "versionId": "5356f0dc-4469-4956-aadd-04f53f0aa1fe",
   "meta": {
     "instanceId": "a41b7f7c5c469cc560d0fdbc3b2a70706d4c7f921a0ce3b1c2504effdd6e8d62"
   },
   "nodeGroups": [],
-  "id": "n02zRjSMEqK5sFth",
+  "id": "fvuBcG0XIu0dsJU8",
   "tags": []
 }
