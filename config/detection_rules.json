@@ -1,0 +1,17 @@
+
+{
+  "rules": {
+    "M2-PROC-001": {
+      "enabled": true,
+      "severity": "high"
+    },
+    "M2-PROC-002": {
+      "enabled": true,
+      "severity": "high"
+    },
+    "M2-PROC-003": {
+      "enabled": true,
+      "severity": "medium"
+    }
+  }
+}

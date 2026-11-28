@@ -22,15 +22,33 @@ def load_sample():
     )
 
 
+
 def valid_alert():
     return {
         "alert_id": "SOC-003",
         "timestamp": "2026-11-20T10:00:00Z",
+        "event_timestamp": "2026-11-20T09:59:55Z",
         "title": "Suspicious Process Execution",
         "severity": "high",
         "status": "new",
-        "response": None,
+        "host": {
+            "host_id": "HOST-001",
+            "hostname": "test-host"
+        },
+        "process_tree": [
+            {
+                "pid": 1200,
+                "ppid": 800,
+                "process_name": "suspicious.exe"
+            }
+        ],
+        "evidence": [
+            "Suspicious process execution detected"
+        ],
+        "rule_id": "PROC-001",
+        "response": None
     }
+
 
 
 def test_response_sample_matches_schema():

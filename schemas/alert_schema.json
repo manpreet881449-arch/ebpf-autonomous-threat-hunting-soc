@@ -1,3 +1,4 @@
+
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "SOC detection alert",
@@ -5,20 +6,32 @@
   "required": [
     "alert_id",
     "timestamp",
+    "event_timestamp",
     "title",
     "severity",
-    "status"
+    "status",
+    "host",
+    "process_tree",
+    "evidence",
+    "rule_id",
+    "response"
   ],
   "properties": {
     "alert_id": {
-      "type": "string"
+      "type": "string",
+      "minLength": 1
     },
     "timestamp": {
       "type": "string",
       "format": "date-time"
     },
+    "event_timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
     "title": {
-      "type": "string"
+      "type": "string",
+      "minLength": 1
     },
     "severity": {
       "type": "string",
@@ -31,28 +44,75 @@
       ]
     },
     "status": {
-      "type": "string"
-    },
-    "host": {
-      "type": [
-        "object",
-        "null"
+      "type": "string",
+      "enum": [
+        "new",
+        "in_progress",
+        "resolved",
+        "false_positive"
       ]
     },
-    "process_tree": {
-      "type": [
-        "array",
-        "null"
+    "host": {
+      "type": "object",
+      "required": [
+        "host_id"
       ],
+      "properties": {
+        "host_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "hostname": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "process_tree": {
+      "type": "array",
       "items": {
         "type": "object"
       }
+    },
+    "network": {
+      "type": "object",
+      "properties": {
+        "source_ip": {
+          "type": "string"
+        },
+        "destination_ip": {
+          "type": "string"
+        },
+        "source_port": {
+          "type": "integer"
+        },
+        "destination_port": {
+          "type": "integer"
+        },
+        "protocol": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
     },
     "evidence": {
       "type": "array",
       "items": {
         "type": "string"
       }
+    },
+    "rule_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "event_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "description": {
+      "type": "string"
     },
     "mitre_attack": {
       "type": [
