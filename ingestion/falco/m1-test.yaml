@@ -1,0 +1,26 @@
+- rule: M1 Test Process Execution
+  desc: Detect sleep process execution for M1 telemetry validation
+  condition: spawned_process and proc.name = sleep
+  output: "M1 TEST ALERT: Process=%proc.name Command=%proc.cmdline User=%user.name PID=%proc.pid"
+  priority: NOTICE
+  tags: [m1, test, process_execution]
+
+- rule: M1 Test File Creation
+  desc: Detect creation of a test file for M1 telemetry validation
+  condition: >
+    open_write and fd.name = /tmp/m1-file-test.txt
+  output: >
+    M1 FILE ALERT: File=%fd.name Process=%proc.name
+    User=%user.name PID=%proc.pid
+  priority: NOTICE
+  tags: [m1, test, file_activity]
+
+- rule: M1 Test Network Connection
+  desc: Detect outbound IPv4 TCP or UDP network connections for M1 telemetry validation
+  condition: >
+    evt.type = connect and
+    fd.typechar = 4 and
+    fd.l4proto in (tcp, udp)
+  output: "M1 NETWORK ALERT: Process=%proc.name Connection=%fd.name Protocol=%fd.l4proto User=%user.name PID=%proc.pid"
+  priority: NOTICE
+  tags: [m1, test, network_activity]
