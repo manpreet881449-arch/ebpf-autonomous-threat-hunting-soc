@@ -34,9 +34,9 @@ The schema does not define the inner structure, so SOAR relies on these names.
 | host | hostname, host_id | Lab allowlist check, status payload to M4 |
 | process_tree[] | pid, ppid, name, cmdline | PID for evidence collection and process suspension |
 | mitre_attack | technique_id, technique_name, tactic | Playbook selection and reporting |
-| network (extra property) | src_ip, dst_ip, dst_port | Network containment |
+| network (extra property) | source_ip, destination_ip, destination_port | Network containment |
 
-`process_tree` is the primary process structure. SOAR currently treats the **last** item as the suspicious process (parent to child order), and accepts a single `process` object as a fallback. The item order is to be confirmed by M1.
+`process_tree` is the primary process structure, ordered from root (parent) to leaf (child). The suspicious process is the **last** item, and when parent processes are missing the array holds the available ancestry. SOAR also accepts a single `process` object as a fallback.
 
 ## Severity to risk score (SOAR enrichment)
 
@@ -66,7 +66,14 @@ Rejected alerts get status `rejected_invalid_alert` and an `errors` field that l
 
 SOAR sends a status payload to M4 after each playbook run and writes it into the alert's `response` object. The exact fields, allowed values and rollback states are defined in `soar/docs/design.md`, section 7. They are not repeated here, to avoid two versions drifting apart.
 
-## Open items
+## Confirmed decisions and open items
 
-- Order of `process_tree` items (M1 to confirm)
-- Whether `network` will always be sent as an extra top-level property (M2 to confirm)
+Confirmed with M2:
+- M2 creates `alert_id`, `title` and the initial `status` ("new"); SOAR owns later response and status updates
+- Suravi confirmed that the canonical process-execution event type is `process_execution`
+- `network` uses `source_ip`, `destination_ip` and `destination_port`, plus `source_port` and `protocol` when available
+- `host.host_id` is sent next to `host.hostname`
+
+Open:
+- How SOAR delivers the response status to M4 (HTTP, file or Kafka)
+- Location of the Tetragon event log for evidence collection (M1)

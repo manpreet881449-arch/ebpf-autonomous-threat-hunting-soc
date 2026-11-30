@@ -85,7 +85,7 @@ The schema does not define the inner structure of host, process_tree or mitre_at
 | All alerts | Required fields from 6.1 | alert_id, timestamp, title, severity, status |
 | Evidence collection | Host name | host.hostname |
 | Process containment | At least one process entry | process_tree[].pid, process_tree[].ppid, process_tree[].name, process_tree[].cmdline |
-| Network containment | Source or destination IP | network.src_ip, network.dst_ip, network.dst_port (extra property) |
+| Network containment | Source or destination IP | network.source_ip, network.destination_ip, network.destination_port (extra property) |
 | Playbook selection | Technique ID | mitre_attack.technique_id |
 
 ### 6.3 Validation rules at intake
@@ -96,12 +96,18 @@ The schema does not define the inner structure of host, process_tree or mitre_at
 - Network containment needs a destination or source IP.
 - Rejected alerts are logged with status `rejected_invalid_alert`.
 
-### 6.4 Open items for M2
+### 6.4 Confirmed decisions and open items
 
-- Confirm the inner fields of host, process_tree and mitre_attack (6.2).
-- Confirm whether network will be sent as an extra top-level property.
-- Confirm whether the PID of the suspicious process is the first or last entry of process_tree.
-- Confirm that `host.host_id` is included in alerts (needed for the M4 status payload).
+Confirmed with M2:
+- M2 (the detection engine) creates `alert_id`, `title` and the initial `status` ("new") when a rule triggers. SOAR consumes the alert and owns all later response and status updates, which it writes into `response`.
+- `process_tree` is ordered from root (parent) to leaf (child). The suspicious process is the last item. If parent processes are missing, the array holds the available ancestry and the last item is still the suspicious process. A single `process` object is accepted as a fallback.
+- The `network` block follows M1's normalized event names: `network.source_ip`, `network.destination_ip` and `network.destination_port`, plus `network.source_port` and `network.protocol` when available. The older names `src_ip`, `dst_ip` and `dst_port` are no longer used.
+- `host.host_id` is sent next to `host.hostname`.
+- M2 confirmed that the canonical process-execution event type is `process_execution`.
+
+Open:
+- How SOAR delivers the response status to M4 (HTTP, file or Kafka).
+- Location of the Tetragon event log for evidence collection (M1).
 
 ## 7. Response Status Output (M3 to M4)
 
@@ -157,7 +163,7 @@ Allowed values:
 - execution_status: `pending`, `dry_run`, `success`, `failed`, `skipped`
 - rollback.status: `not_applicable`, `available`, `pending`, `rolled_back`, `expired`, `failed`
 
-Status: field names reviewed with M4. Pending confirmation from M2 that `host.host_id` is available in alerts.
+Status: field names reviewed with M4. `host.host_id` availability is confirmed with M2.
 
 ## 8. Automatic vs Approval-Required Actions
 
