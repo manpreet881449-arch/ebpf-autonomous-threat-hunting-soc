@@ -1,6 +1,20 @@
 import json
 import re
 import hashlib
+from pathlib import Path
+
+MACHINE_ID_FILE = Path("/etc/machine-id")
+
+
+def get_host_id(machine_id_file=MACHINE_ID_FILE):
+    try:
+        machine_id = machine_id_file.read_bytes()
+        if not machine_id.strip():
+            return None
+        return hashlib.sha256(machine_id).hexdigest()
+    except OSError:
+        return None
+
 
 INPUT_FILE = "/var/log/falco/events.json"
 OUTPUT_FILE = "normalized-events.jsonl"
@@ -53,7 +67,7 @@ def normalize_event(event):
 
         "host": {
             "hostname": hostname,
-            "host_id": hostname
+            "host_id": get_host_id()
         },
 
         "process": {
@@ -101,25 +115,30 @@ def normalize_event(event):
     return normalized
 
 
-count = 0
-skipped = 0
+def main():
+    count = 0
+    skipped = 0
 
-with open(INPUT_FILE, "r") as source, open(OUTPUT_FILE, "w") as destination:
-    for line in source:
-        try:
-            event = json.loads(line)
-            normalized = normalize_event(event)
+    with open(INPUT_FILE, "r") as source, open(OUTPUT_FILE, "w") as destination:
+        for line in source:
+            try:
+                event = json.loads(line)
+                normalized = normalize_event(event)
 
-            if normalized:
-                destination.write(json.dumps(normalized) + "\n")
-                count += 1
-            else:
+                if normalized:
+                    destination.write(json.dumps(normalized) + "\n")
+                    count += 1
+                else:
+                    skipped += 1
+
+            except (json.JSONDecodeError, TypeError, AttributeError) as error:
+                print(f"Skipped invalid event: {error}")
                 skipped += 1
 
-        except (json.JSONDecodeError, TypeError, AttributeError) as error:
-            print(f"Skipped invalid event: {error}")
-            skipped += 1
+    print(f"Normalization completed: {OUTPUT_FILE}")
+    print(f"Total normalized events: {count}")
+    print(f"Skipped events: {skipped}")
 
-print(f"Normalization completed: {OUTPUT_FILE}")
-print(f"Total normalized events: {count}")
-print(f"Skipped events: {skipped}")
+
+if __name__ == "__main__":
+    main()
