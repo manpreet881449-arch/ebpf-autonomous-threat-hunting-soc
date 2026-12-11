@@ -1,0 +1,62 @@
+{
+    "event_id": "840cf580-cc01-4979-b986-3d1fa857f4ff",
+    "correlation_id": null,
+    "timestamp": "2026-11-22T16:04:04.494726205Z",
+    "event_type": "file_activity",
+    "source": "falco",
+    "host": {
+        "hostname": "kali",
+        "host_id": "54d7681b47d79ee7dc8914e7d1c01ec23f33584a010d962034f28c7b4aa843a8"
+    },
+    "process": {
+        "name": "xfce4-screensav",
+        "executable": "/usr/libexec/xfce4-screensaver-dialog",
+        "user": "kali",
+        "command_line": "xfce4-screensav --monitor=0 --height=877 --width=756 --enable-switch"
+    },
+    "file": {
+        "path": "/etc/pam.d/xfce4-screensaver",
+        "event_type": "openat"
+    },
+    "network": null,
+    "priority": "Warning",
+    "original_rule": "Read sensitive file untrusted",
+    "raw_event": {
+        "hostname": "kali",
+        "output": "11:04:04.494726205: Warning Sensitive file opened for reading by non-trusted program | file=/etc/pam.d/xfce4-screensaver gparent=xfce4-session ggparent=lightdm gggparent=lightdm evt_type=openat user=kali user_uid=1000 user_loginuid=1000 process=xfce4-screensav proc_exepath=/usr/libexec/xfce4-screensaver-dialog parent=xfce4-screensav command=xfce4-screensav --monitor=0 --height=877 --width=756 --enable-switch terminal=0 container_id=host container_name=host container_image_repository= container_image_tag= k8s_pod_name=<NA> k8s_ns_name=<NA>",
+        "output_fields": {
+            "container.id": "host",
+            "container.image.repository": "",
+            "container.image.tag": "",
+            "container.name": "host",
+            "evt.time": 1795363444494726205,
+            "evt.type": "openat",
+            "fd.name": "/etc/pam.d/xfce4-screensaver",
+            "k8s.ns.name": null,
+            "k8s.pod.name": null,
+            "proc.aname[2]": "xfce4-session",
+            "proc.aname[3]": "lightdm",
+            "proc.aname[4]": "lightdm",
+            "proc.cmdline": "xfce4-screensav --monitor=0 --height=877 --width=756 --enable-switch",
+            "proc.exepath": "/usr/libexec/xfce4-screensaver-dialog",
+            "proc.name": "xfce4-screensav",
+            "proc.pname": "xfce4-screensav",
+            "proc.tty": 0,
+            "user.loginuid": 1000,
+            "user.name": "kali",
+            "user.uid": 1000
+        },
+        "priority": "Warning",
+        "rule": "Read sensitive file untrusted",
+        "source": "syscall",
+        "tags": [
+            "T1555",
+            "container",
+            "filesystem",
+            "host",
+            "maturity_stable",
+            "mitre_credential_access"
+        ],
+        "time": "2026-11-22T16:04:04.494726205Z"
+    }
+}

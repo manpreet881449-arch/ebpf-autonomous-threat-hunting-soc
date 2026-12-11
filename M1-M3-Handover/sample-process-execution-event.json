@@ -1,0 +1,53 @@
+{
+  "event_id": "8a7b0902-35fc-4736-a96c-8385e14fa926",
+  "correlation_id": null,
+  "timestamp": "2026-12-11T13:24:21.564394473Z",
+  "event_type": "process_execution",
+  "source": "falco",
+  "host": {
+    "hostname": "kali",
+    "host_id": "54d7681b47d79ee7dc8914e7d1c01ec23f33584a010d962034f28c7b4aa843a8"
+  },
+  "process": {
+    "pid": 193556,
+    "ppid": 165683,
+    "name": "bash",
+    "parent_name": "zsh",
+    "executable": "/usr/bin/bash",
+    "user": "kali",
+    "command_line": "bash -c sleep 2 & sleep 3 & wait"
+  },
+  "file": null,
+  "network": null,
+  "priority": "Notice",
+  "original_rule": "M1 Controlled Process Execution Test",
+  "raw_event": {
+    "hostname": "kali",
+    "output": "08:24:21.564394473: Notice M1 Process Execution Test pid=193556 ppid=165683 process=bash parent=zsh executable=/usr/bin/bash command=bash -c sleep 2 & sleep 3 & wait user=kali container_id=host container_name=host container_image_repository= container_image_tag= k8s_pod_name=<NA> k8s_ns_name=<NA>",
+    "output_fields": {
+      "container.id": "host",
+      "container.image.repository": "",
+      "container.image.tag": "",
+      "container.name": "host",
+      "evt.time": 1796995461564394473,
+      "k8s.ns.name": null,
+      "k8s.pod.name": null,
+      "proc.cmdline": "bash -c sleep 2 & sleep 3 & wait",
+      "proc.exepath": "/usr/bin/bash",
+      "proc.name": "bash",
+      "proc.pid": 193556,
+      "proc.pname": "zsh",
+      "proc.ppid": 165683,
+      "user.name": "kali"
+    },
+    "priority": "Notice",
+    "rule": "M1 Controlled Process Execution Test",
+    "source": "syscall",
+    "tags": [
+      "integration_test",
+      "m1",
+      "process_execution"
+    ],
+    "time": "2026-12-11T13:24:21.564394473Z"
+  }
+}

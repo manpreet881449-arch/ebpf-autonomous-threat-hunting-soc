@@ -1,0 +1,32 @@
+========== M1 / M3 VALIDATION REPORT ==========
+Input events: 12294
+Normalized events: 12294
+Schema-invalid events: 0
+Unique event IDs: 12294
+Duplicate event IDs: 0
+Valid UUIDs: 12294
+Host IDs found: 1
+Original events preserved: 12294
+
+EVENT TYPE DISTRIBUTION:
+  network_connection: 11873
+  file_activity: 404
+  log_activity: 12
+  process_execution: 4
+  telemetry_health: 1
+
+VALIDATION CHECKS:
+  [PASS] Input count matches output count
+  [PASS] All events pass schema validation
+  [PASS] All event IDs are valid UUIDs
+  [PASS] All event IDs are unique
+  [PASS] One consistent host ID in batch
+  [PASS] Original events preserved
+  [PASS] Correlation ID field present and null
+
+ERRORS:
+None
+
+FINAL RESULT: PASS
+Note: Correlation IDs are awaiting downstream assignment.
+===============================================

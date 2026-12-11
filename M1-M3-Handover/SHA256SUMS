@@ -1,0 +1,9 @@
+1a903bb54ce4de61edbb449b197ba2fb274c081ba8e9972ce208b8b5664ff9b9  ./falco-events-clean.jsonl
+1c983f98cd8a65236e4d572fe41bb1349eb7a469cec30d9d7d25676803b89efe  ./ingestion/normalize.py
+57646d51c9a1bfecd05c67261ea824fd05ee9b87dd4ad9fba05b2574c0e4a066  ./ingestion/validate_m3.py
+e4130800f719a3ae3c86d16a14827907a6bc2651a72cb656df6fe17edae761f9  ./normalized-events-m3.jsonl
+3500ff548c379244ed05afc730dfae4404f0003599fe0a2eecc476a547e3695c  ./README.md
+6b83a9d8758bb1b582141c6dbb09071e7497822db3da7224da34cfae4efbf5ce  ./sample-normalized-event.json
+136fe674331537531373f9d253222401a71f06796c536593150cdcb5e0caf57f  ./sample-process-execution-event.json
+89ada76e9264fef1abf38cac3828dad1820743d41ccf0040ff0863cadd04bbf7  ./schemas/event_schema.json
+9a777c953da4e032c8ddf4141bf782a8cdaf8bb8183274ff603c8f1e93a3675a  ./validation-report.txt
